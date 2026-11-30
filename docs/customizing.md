@@ -30,7 +30,7 @@ and webp all work. `ze` reads the repo directly, so no restow is needed.
    cp ~/Pictures/sunset.jpg ze/.local/share/ze/backgrounds/tokyo-night/sunset.jpg
    ```
 
-2. Press `ALT + SHIFT + W`. The new image is in the carousel.
+2. Press `SUPER + SHIFT + W`. The new image is in the carousel.
 
 ### Option B: part of the theme
 

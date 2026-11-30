@@ -29,10 +29,10 @@ of it: [docs/install.md](docs/install.md).
 
 | Press | Get |
 | --- | --- |
-| `ALT + SHIFT + T` | a carousel of theme previews |
-| `ALT + SHIFT + W` | a carousel of the theme's wallpapers |
-| `SUPER + W` | the next wallpaper |
-| `SUPER + V` | clipboard history, text and images |
+| `SUPER + SHIFT + T` | a carousel of theme previews |
+| `SUPER + SHIFT + W` | a carousel of the theme's wallpapers |
+| `ALT + W` | the next wallpaper |
+| `ALT + V` | clipboard history, text and images |
 | `Print` | a screenshot, already open in Flameshot's editor |
 
 From a terminal the same things are `ze theme pick`, `ze bg pick`,
