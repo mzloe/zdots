@@ -1,5 +1,5 @@
-MAIN_MOD = "ALT" -- Sets "ALT" key as main modifier
-SECOND_MOD = "SUPER"
+MAIN_MOD = "SUPER" -- Sets "ALT" key as main modifier
+SECOND_MOD = "ALT"
 
 ---------------------
 ---- MY PROGRAMS ----

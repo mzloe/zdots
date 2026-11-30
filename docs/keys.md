@@ -1,6 +1,6 @@
 # Keys and commands
 
-`ALT` is the main modifier, `SUPER` the second. Everything below is in
+`SUPER` is the main modifier, `ALT` the second. Everything below is in
 `hypr/.config/hypr/modules/keybinds.lua`, and the `ze` commands are in
 `ze/.local/bin/ze`.
 
@@ -8,9 +8,9 @@
 
 | Key | Command | What happens |
 | --- | --- | --- |
-| `ALT + SHIFT + T` | `ze theme pick` | a carousel of theme previews. Same key again closes it |
-| `ALT + SHIFT + W` | `ze bg pick` | a carousel of the theme's wallpapers, then a question: Desktop, Login screen or Both |
-| `SUPER + W` | `ze bg next` | the next wallpaper. Add `--login` or `--both` for the login screen |
+| `SUPER + SHIFT + T` | `ze theme pick` | a carousel of theme previews. Same key again closes it |
+| `SUPER + SHIFT + W` | `ze bg pick` | a carousel of the theme's wallpapers, then a question: Desktop, Login screen or Both |
+| `ALT + W` | `ze bg next` | the next wallpaper. Add `--login` or `--both` for the login screen |
 | | `ze theme set <name>` | apply a theme. `"Tokyo Night"` and `tokyo-night` both work |
 
 In a carousel: arrows or Tab move, typing filters, Enter applies, Esc closes.
@@ -19,10 +19,10 @@ In a carousel: arrows or Tab move, typing filters, Enter applies, Esc closes.
 
 | Key | What happens |
 | --- | --- |
-| `SUPER + L` | lock the screen |
+| `ALT + L` | lock the screen |
 | `Print` | screenshot the monitor under the cursor, then Flameshot's editor |
 | `SHIFT + Print` | pick a region first, then the editor |
-| `SUPER + V` | clipboard history, text and images. Same key again closes it |
+| `ALT + V` | clipboard history, text and images. Same key again closes it |
 
 In the clipboard history: typing filters, Enter pastes into the window
 underneath, Shift+Enter only copies, Ctrl+Enter opens an image in imv, Delete
@@ -36,28 +36,28 @@ a copy and serves it.
 
 | Key | Opens |
 | --- | --- |
-| `ALT + RETURN` | ghostty |
-| `ALT + F` | Thunar |
-| `ALT + B` | Brave |
-| `ALT + SHIFT + B` | Zen |
-| `ALT + SPACE` | the launcher (rofi drun) |
+| `SUPER + RETURN` | ghostty |
+| `SUPER + F` | Thunar |
+| `SUPER + B` | Brave |
+| `SUPER + SHIFT + B` | Zen |
+| `SUPER + SPACE` | the launcher (rofi drun) |
 
-Also: `ALT + SHIFT + SPACE` runs a command (rofi run), `ALT + T` hides or
-shows the bar, `ALT + N` opens the notification centre.
+Also: `SUPER + SHIFT + SPACE` runs a command (rofi run), `SUPER + T` hides or
+shows the bar, `SUPER + N` opens the notification centre.
 
 ## Windows
 
 | Key | What happens |
 | --- | --- |
-| `ALT + H / J / K / L` | focus left, down, up, right |
-| `ALT + SHIFT + H / J / K / L` | move the window that way |
-| `ALT + 1` to `ALT + 0` | go to that workspace. Add `SHIFT` to send the window there |
-| `ALT + W` | close the window |
-| `ALT + V` / `ALT + M` | float / maximise |
+| `SUPER + H / J / K / L` | focus left, down, up, right |
+| `SUPER + SHIFT + H / J / K / L` | move the window that way |
+| `SUPER + 1` to `SUPER + 0` | go to that workspace. Add `SHIFT` to send the window there |
+| `SUPER + W` | close the window |
+| `SUPER + V` / `SUPER + M` | float / maximise |
 
-Also: `ALT + S` shows the scratchpad workspace (`ALT + SHIFT + S` sends a
-window to it), `ALT + P` pseudo-tiles, `SUPER + J` toggles the split, `ALT`
-plus a mouse button drags (left) or resizes (right), and `SUPER + M` leaves
+Also: `SUPER + S` shows the scratchpad workspace (`SUPER + SHIFT + S` sends a
+window to it), `SUPER + P` pseudo-tiles, `ALT + J` toggles the split, `SUPER`
+plus a mouse button drags (left) or resizes (right), and `ALT + M` leaves
 Hyprland.
 
 ## Every ze command
