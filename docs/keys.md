@@ -1,8 +1,14 @@
 # Keys and commands
 
-`SUPER` is the main modifier, `ALT` the second. Everything below is in
-`hypr/.config/hypr/modules/keybinds.lua`, and the `ze` commands are in
-`ze/.local/bin/ze`.
+`SUPER` is the main modifier, `ALT` the second. The two keys are swapped below
+the compositor by [keyd](https://github.com/rvaiya/keyd): the key labelled
+*Alt* sends `SUPER` and the key labelled *Win* sends `ALT`. Every app, the
+login screen and the TTYs see the same swap, and Arabic keeps its AltGr on the
+key labelled *Win*. The rule is `/etc/keyd/default.conf`, installed from
+`ze/.local/share/ze/system/keyd-default.conf`.
+
+Everything below is in `hypr/.config/hypr/modules/keybinds.lua`, and the `ze`
+commands are in `ze/.local/bin/ze`.
 
 ## Theme and wallpaper
 

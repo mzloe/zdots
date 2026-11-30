@@ -4,8 +4,9 @@
 # Usage: ./install.sh [--no-packages | --stow | --system] [theme-name]
 #   --no-packages  everything but pacman and the AUR
 #   --stow         only relink the configs into $HOME
-#   --system       only refresh what lives outside $HOME: the SDDM greeter and
-#                  the sudo helpers, then re-apply the theme through them
+#   --system       only refresh what lives outside $HOME: the SDDM greeter, the
+#                  keyd keyboard remap and the sudo helpers, then re-apply the
+#                  theme through them
 
 set -euo pipefail
 
@@ -128,6 +129,22 @@ install_root_gtk() {
   sudo install -m 0440 -o root -g root "$ZE_SYSTEM_PATH/ze-root-gtk.sudoers" /etc/sudoers.d/ze-root-gtk
 }
 
+# Alt and Win are swapped below the compositor, so every app, the login screen
+# and the TTYs agree on which physical key is SUPER. Hyprland's kb_options
+# cannot do this: a layout's own AltGr rule wins over any option in group 2.
+install_keyd() {
+  step "Installing the keyboard remap (keyd)"
+  sudo install -d -m 0755 -o root -g root /etc/keyd
+  sudo install -m 0644 -o root -g root \
+    "$ZE_SYSTEM_PATH/keyd-default.conf" /etc/keyd/default.conf
+  if command -v keyd >/dev/null; then
+    sudo systemctl enable keyd
+    sudo systemctl restart keyd
+  else
+    echo "  keyd is not installed; skipping the service" >&2
+  fi
+}
+
 # The greeter is copied once (root); current/ stays yours so ze can update the
 # colours and login wallpaper without sudo
 install_sddm_theme() {
@@ -159,6 +176,7 @@ apply_theme() {
 install_system() {
   install_browser_policy
   install_root_gtk
+  install_keyd
   install_sddm_theme
 }
 

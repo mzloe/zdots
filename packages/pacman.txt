@@ -54,6 +54,9 @@ wtype
 xdg-utils
 brightnessctl
 
+# Keyboard
+keyd
+
 # Theming and wallpaper (ze)
 stow
 awww

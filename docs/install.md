@@ -35,7 +35,7 @@ rest and will stop to show you each PKGBUILD, so stay near the keyboard.
 
 ## What the installer does, in order
 
-1. Installs the 95 pacman packages in `packages/pacman.txt`. Unattended,
+1. Installs the 96 pacman packages in `packages/pacman.txt`. Unattended,
    because pacman packages are signed.
 2. Builds yay the way yay's README says to, then installs the 6 packages in
    `packages/aur.txt`. Each PKGBUILD is shown first, because AUR builds are
@@ -43,7 +43,8 @@ rest and will stop to show you each PKGBUILD, so stay near the keyboard.
 3. Enables sddm, NetworkManager and bluetooth.
 4. Links every config into `$HOME` with GNU stow. Anything already in the way
    is renamed to `<name>.bak.<timestamp>`. Nothing is deleted.
-5. Installs the SDDM greeter and the two sudo helpers, then applies the theme.
+5. Installs the SDDM greeter, the keyd keyboard remap and the two sudo
+   helpers, then applies the theme.
 
 ## Running one part again
 
@@ -55,15 +56,15 @@ like.
 | `ze install` | everything above | 20 minutes |
 | `ze install --no-packages` | everything but pacman and the AUR | 1 minute |
 | `ze install --stow` | only relinks the configs into `$HOME` | 5 seconds |
-| `ze install --system` | only the greeter and the sudo helpers, then re-applies the theme | 10 seconds, one sudo prompt |
+| `ze install --system` | only the greeter, the keyd remap and the sudo helpers, then re-applies the theme | 10 seconds, one sudo prompt |
 | `ze install <theme>` | the full run, starting from that theme | 20 minutes |
 
 When to reach for which:
 
 - You added a file to `hypr/`, `rofi/` or another stowed directory and the
   app cannot see it: `ze install --stow`.
-- You changed a sudo helper, a sudoers file, or the greeter's QML:
-  `ze install --system`.
+- You changed a sudo helper, a sudoers file, the greeter's QML, or
+  `/etc/keyd/default.conf`: `ze install --system`.
 - New machine: the full run.
 
 ## The package lists
@@ -79,6 +80,7 @@ When to reach for which:
 ## What runs as root
 
 Two helpers, each with a sudoers rule that spells out its only allowed
-arguments, and the SDDM greeter files. The details, and what each one will
-and will not accept, are in
+arguments, the SDDM greeter files, and the keyd service, which reads
+`/etc/keyd/default.conf` and remaps the keyboard below the compositor. The
+details, and what each one will and will not accept, are in
 [theming.md, trust boundaries](theming.md#trust-boundaries).
