@@ -7,6 +7,11 @@ login screen and the TTYs see the same swap, and Arabic keeps its AltGr on the
 key labelled *Win*. The rule is `/etc/keyd/default.conf`, installed from
 `ze/.local/share/ze/system/keyd-default.conf`.
 
+`ctrl:swapcaps` makes the physical *Caps* key a Ctrl and the physical left Ctrl
+a Caps Lock. keyd folds both Ctrl keys onto left Control by default, which would
+also turn the right Ctrl into Caps Lock; the rule keeps `rightcontrol` as
+itself, so the right Ctrl stays a real Ctrl.
+
 Press both `SUPER` keys together (both physical *Alt* keys) to switch between
 the US and Arabic layouts. That is a Hyprland bind on `Super_L + Super_R`,
 so nothing in xkb is involved.
