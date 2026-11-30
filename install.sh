@@ -1,12 +1,10 @@
 #!/bin/bash
 
-# Set up a fresh Arch install from this repo. Safe to re-run (also as `ze install`).
 # Usage: ./install.sh [--no-packages | --stow | --system] [theme-name]
-#   --no-packages  everything but pacman and the AUR
-#   --stow         only relink the configs into $HOME
-#   --system       only refresh what lives outside $HOME: the SDDM greeter, the
-#                  keyd keyboard remap and the sudo helpers, then re-apply the
-#                  theme through them
+#   --no-packages  skip pacman and AUR installs
+#   --stow         only relink configs into $HOME
+#   --system       only reinstall SDDM greeter, keyd config, and sudo helpers,
+#                  then re-apply the theme
 
 set -euo pipefail
 
@@ -25,7 +23,7 @@ for arg in "$@"; do
     --stow) MODE=stow ;;
     --system) MODE=system ;;
     -h | --help)
-      sed -n '4,8p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,7p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     *) THEME="$arg" ;;
@@ -41,8 +39,7 @@ step() {
   printf '\n\e[1;34m==>\e[0m \e[1m%s\e[0m\n' "$1"
 }
 
-# One name per line, comments and blank lines dropped. A line starting with '-'
-# would reach pacman as an option, so it is an error rather than a package.
+# Reject leading '-' so a list entry cannot pass a flag to pacman.
 package_list() {
   local names
   names=$(sed -E 's/#.*//; s/^[[:space:]]+//; s/[[:space:]]+$//; /^$/d' "$1")
@@ -65,13 +62,12 @@ install_packages() {
     step "Installing yay"
     local build_dir
     build_dir=$(mktemp -d)
-    # As in yay's README: clone, build, install. makepkg shows the PKGBUILD first.
     git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$build_dir/yay-bin"
     (cd "$build_dir/yay-bin" && makepkg -si)
     rm -rf "$build_dir"
   fi
 
-  # AUR builds are unsigned, so each PKGBUILD is shown for review, as yay does by default
+  # No --noconfirm because AUR builds are unsigned; review each PKGBUILD.
   step "Installing AUR packages"
   names=$(package_list "$ZDOTS_PATH/packages/aur.txt")
   mapfile -t packages <<<"$names"
@@ -81,7 +77,6 @@ install_packages() {
   sudo systemctl enable sddm NetworkManager bluetooth
 }
 
-# Anything real sitting where a package wants to link gets moved to <name>.bak.<timestamp>
 backup_conflicts() {
   local package="$1"
   local source target
@@ -103,16 +98,15 @@ stow_packages() {
     backup_conflicts "$package"
   done
 
-  # --no-folding links files, not directories, so apps and ze can write next to
-  # the links (btop themes, zed themes, gtk settings.ini) without touching the repo
+  # --no-folding links files instead of directories, so apps and ze can write
+  # sibling files (btop themes, zed themes, gtk settings.ini) outside the repo.
   stow --dir="$ZDOTS_PATH" --target="$HOME" --restow --no-folding "${PACKAGES[@]}"
   echo "  ${PACKAGES[*]}"
 }
 
-# Browser theme colour is a machine policy: root-owned helper + passwordless sudo for it
 install_browser_policy() {
   step "Installing browser policy helper (sudo)"
-  # A sudoers file with a syntax error locks sudo for everyone, so check it first
+  # Validate first so a syntax error cannot lock sudo for everyone.
   visudo -cf "$ZE_SYSTEM_PATH/ze-browser-policy.sudoers"
   sudo install -m 0755 -o root -g root "$ZE_SYSTEM_PATH/ze-browser-policy" /usr/local/bin/ze-browser-policy
   sudo install -m 0440 -o root -g root "$ZE_SYSTEM_PATH/ze-browser-policy.sudoers" /etc/sudoers.d/ze-browser-policy
@@ -120,8 +114,7 @@ install_browser_policy() {
     /etc/chromium/policies/managed /etc/opt/chrome/policies/managed /etc/brave/policies/managed
 }
 
-# Apps run as root through pkexec (GParted) read /root's GTK settings, not yours:
-# root-owned helper + passwordless sudo for it, same shape as the browser one
+# Root apps launched via pkexec (like GParted) read /root's GTK config, not $HOME.
 install_root_gtk() {
   step "Installing root GTK helper (sudo)"
   visudo -cf "$ZE_SYSTEM_PATH/ze-root-gtk.sudoers"
@@ -129,9 +122,8 @@ install_root_gtk() {
   sudo install -m 0440 -o root -g root "$ZE_SYSTEM_PATH/ze-root-gtk.sudoers" /etc/sudoers.d/ze-root-gtk
 }
 
-# Alt and Win are swapped below the compositor, so every app, the login screen
-# and the TTYs agree on which physical key is SUPER. Hyprland's kb_options
-# cannot do this: a layout's own AltGr rule wins over any option in group 2.
+# Swap Alt and Win below the compositor so apps, SDDM, and TTYs agree on SUPER.
+# Hyprland's kb_options cannot do this because a second layout's AltGr rule wins.
 install_keyd() {
   step "Installing the keyboard remap (keyd)"
   sudo install -d -m 0755 -o root -g root /etc/keyd
@@ -145,16 +137,14 @@ install_keyd() {
   fi
 }
 
-# The greeter is copied once (root); current/ stays yours so ze can update the
-# colours and login wallpaper without sudo
+# Root owns the greeter; your user owns current/ so ze updates it without sudo.
 install_sddm_theme() {
   step "Installing SDDM greeter (sudo)"
   sudo install -d -m 0755 -o root -g root /usr/share/sddm/themes/ze
-  # Refresh the greeter files but keep current/ (the rendered theme state)
   sudo find /usr/share/sddm/themes/ze -mindepth 1 -maxdepth 1 ! -name current -exec rm -rf {} +
   sudo cp -r "$ZDOTS_PATH/ze/.local/share/ze/sddm/." /usr/share/sddm/themes/ze/
   sudo install -d -m 0755 -o "$USER" -g "$USER" /usr/share/sddm/themes/ze/current
-  # Without a rendered conf yet, the example keeps the greeter usable
+  # Keep the greeter usable before the first `ze theme set` renders theme.conf.
   [[ -f /usr/share/sddm/themes/ze/current/theme.conf ]] ||
     cp /usr/share/sddm/themes/ze/current.example.conf /usr/share/sddm/themes/ze/current/theme.conf
   sudo install -d -m 0755 /etc/sddm.conf.d
@@ -162,7 +152,6 @@ install_sddm_theme() {
 }
 
 apply_theme() {
-  # Without an explicit theme, a re-run keeps the one already in use
   if [[ -z $THEME && -f $HOME/.config/ze/current/theme.name ]]; then
     THEME=$(<"$HOME/.config/ze/current/theme.name")
   fi
@@ -172,7 +161,6 @@ apply_theme() {
   "$HOME/.local/bin/ze" theme set "$THEME"
 }
 
-# The parts that live outside $HOME
 install_system() {
   install_browser_policy
   install_root_gtk

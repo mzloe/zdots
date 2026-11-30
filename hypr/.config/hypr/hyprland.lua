@@ -1,11 +1,6 @@
-MAIN_MOD = "SUPER" -- Sets "ALT" key as main modifier
+MAIN_MOD = "SUPER"
 SECOND_MOD = "ALT"
 
----------------------
----- MY PROGRAMS ----
----------------------
-
--- Set programs that you use
 TERMINAL = "ghostty"
 FILE_MANAGER = "thunar"
 MAIN_BROWSER = "brave-origin"

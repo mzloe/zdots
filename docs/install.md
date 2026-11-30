@@ -1,86 +1,69 @@
 # Install
 
+Run these two lines on a fresh Arch machine, then log out and back in.
+
 ```sh
 git clone https://github.com/mzloe/zdots.git ~/workspace/personal/zdots
 cd ~/workspace/personal/zdots && ./install.sh
 ```
 
-Then log out and back in. That is the whole install. The rest of this page is
-what happens while you wait, and how to re-run one piece later.
+You need a fresh Arch install, a network connection, and a user with sudo access. Budget about 20 minutes. Pacman handles most of that unattended. The AUR builds take the rest and pause to show you each PKGBUILD, so stay near the keyboard instead of walking away for coffee.
 
-You need a fresh Arch install, a network connection, and a user that can run
-sudo. Budget 20 minutes. Pacman takes most of it. The AUR builds take the
-rest and will stop to show you each PKGBUILD, so stay near the keyboard.
+## The three steps
 
-## The three steps, spelled out
-
-1. Clone the repo. It has to stay where you clone it, because every config is
-   a symlink back into it. Move it later and every app forgets its settings.
+1. Clone the repo where you plan to keep it. GNU stow symlinks every config back into this directory, so moving the folder later makes every app forget its settings.
 
    ```sh
    git clone https://github.com/mzloe/zdots.git ~/workspace/personal/zdots
    cd ~/workspace/personal/zdots
    ```
 
-2. Run the installer. Pass a theme name to start with something other than
-   gruvbox-light.
+2. Run the installer. Pass a theme name if you want to start with something other than `gruvbox-light`.
 
    ```sh
    ./install.sh
    ./install.sh tokyo-night
    ```
 
-3. Log out and back in. SDDM shows the `ze` greeter and Hyprland starts with
-   the theme already applied.
+3. Log out and back in. SDDM loads the `ze` greeter and Hyprland starts with your theme already painted across every app.
 
 ## What the installer does, in order
 
-1. Installs the 96 pacman packages in `packages/pacman.txt`. Unattended,
-   because pacman packages are signed.
-2. Builds yay the way yay's README says to, then installs the 6 packages in
-   `packages/aur.txt`. Each PKGBUILD is shown first, because AUR builds are
-   not signed and you are the review.
-3. Enables sddm, NetworkManager and bluetooth.
-4. Links every config into `$HOME` with GNU stow. Anything already in the way
-   is renamed to `<name>.bak.<timestamp>`. Nothing is deleted.
-5. Installs the SDDM greeter, the keyd keyboard remap and the two sudo
-   helpers, then applies the theme.
+1. Installs the 96 pacman packages listed in `packages/pacman.txt` unattended, because official Arch packages are signed.
+2. Clones and builds `yay`, then installs the 6 AUR packages in `packages/aur.txt`. `yay` pauses on every PKGBUILD because AUR packages are unsigned and you are the reviewer.
+3. Enables `sddm`, `NetworkManager`, and `bluetooth`.
+4. Symlinks every config directory into `$HOME` with GNU stow. If a real file is already in the way, the installer renames it to `<name>.bak.<timestamp>` and deletes nothing.
+5. Installs the SDDM greeter, installs and enables the `keyd` keyboard remap, installs the two sudo helpers, and runs `ze theme set`.
 
 ## Running one part again
 
-`ze install` is the same script. Run it whole or in part, as often as you
-like.
+`ze install` points at `install.sh`. Re-run the whole thing or just the piece you changed.
 
-| Command | Does | Takes |
+| Command | What it runs | Time |
 | --- | --- | --- |
-| `ze install` | everything above | 20 minutes |
-| `ze install --no-packages` | everything but pacman and the AUR | 1 minute |
-| `ze install --stow` | only relinks the configs into `$HOME` | 5 seconds |
-| `ze install --system` | only the greeter, the keyd remap and the sudo helpers, then re-applies the theme | 10 seconds, one sudo prompt |
-| `ze install <theme>` | the full run, starting from that theme | 20 minutes |
+| `ze install` | Everything above | 20 minutes |
+| `ze install --no-packages` | Everything except pacman and the AUR | 1 minute |
+| `ze install --stow` | Only relinks config files into `$HOME` | 5 seconds |
+| `ze install --system` | Only refreshes the SDDM greeter, `keyd`, and the two sudo helpers, then re-applies the theme | 10 seconds, one sudo prompt |
+| `ze install <theme>` | Full run, starting on `<theme>` | 20 minutes |
 
-When to reach for which:
+Pick the flag that matches what you changed:
 
-- You added a file to `hypr/`, `rofi/` or another stowed directory and the
-  app cannot see it: `ze install --stow`.
-- You changed a sudo helper, a sudoers file, the greeter's QML, or
-  `/etc/keyd/default.conf`: `ze install --system`.
-- New machine: the full run.
+- Added a new file inside `hypr/`, `rofi/`, or another stowed folder that the app cannot see yet? Run `ze install --stow`.
+- Edited a sudo helper, a sudoers rule, the SDDM greeter QML, or `keyd-default.conf`? Run `ze install --system`.
+- Setting up a brand-new machine? Run `ze install`.
 
 ## The package lists
 
-`packages/pacman.txt` is grouped by purpose, with a comment above each group.
-`packages/aur.txt` is six lines. Two things to know:
+`packages/pacman.txt` groups packages by job with a comment above each group. `packages/aur.txt` has six lines, one package per line.
 
-- The hardware group is an Intel laptop. Swap `intel-ucode` and
-  `vulkan-intel` for your CPU and GPU before the first run.
-- A line that starts with `-` is refused, so nothing in the lists can turn
-  into a pacman option by accident.
+Two things to check before your first run:
+
+- The hardware group targets an Intel laptop. Swap `intel-ucode` and `vulkan-intel` for your own CPU and GPU packages before running `./install.sh`.
+- The installer refuses any line starting with `-`, so a typo in a list cannot slip a flag into `pacman`.
 
 ## What runs as root
 
-Two helpers, each with a sudoers rule that spells out its only allowed
-arguments, the SDDM greeter files, and the keyd service, which reads
-`/etc/keyd/default.conf` and remaps the keyboard below the compositor. The
-details, and what each one will and will not accept, are in
-[theming.md, trust boundaries](theming.md#trust-boundaries).
+Only four pieces touch root. Those are the two helpers with argument-locked sudoers rules, the SDDM greeter files under `/usr/share/sddm/themes/ze`, and the `keyd` service reading `/etc/keyd/default.conf`.
+
+For the exact security rules and what each helper accepts or refuses, read [trust boundaries](theming.md#trust-boundaries).

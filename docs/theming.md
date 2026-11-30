@@ -4,44 +4,34 @@
 ze theme set tokyo-night
 ```
 
-Two seconds later every app on the desktop is in the same colours. This page
-is the two seconds, in order, with the file each step writes. Read it top to
-bottom once, then use the headings to jump back.
+Two seconds later, every app on the desktop wears the same palette. This page walks through those two seconds in order and names every file `ze` touches.
 
 ## The short version
 
-1. The theme directory is copied to `~/.config/ze/current/theme/`.
-2. Every template in `templates/` is rendered into that directory with the
-   theme's colours.
-3. Each app is told to reload. Every app's own config includes the rendered
-   file, so no app carries a palette of its own.
-4. The wallpapers are reset: desktop to the theme's first one, login screen
-   to the theme's `login.*` if it has one.
+1. `ze` copies the theme directory into `~/.config/ze/current/theme/`.
+2. `ze` renders every template in `templates/` into that directory with the theme's colours.
+3. `ze` reloads every running app. Each app includes the rendered file from its own config, so no app hardcodes a palette.
+4. `ze` updates both wallpaper symlinks, setting the desktop to the theme's first wallpaper and the login screen to `login.*` if one exists.
 
-Everything lands under one directory:
+All active theme state lives under one directory:
 
 ```
 ~/.config/ze/current/
-  theme.name          the current theme's name
-  theme/              copy of themes/<name> plus the rendered files
+  theme.name          active theme name
+  theme/              staged copy of themes/<name> plus rendered files
   background          symlink to the desktop wallpaper
   login-background    symlink to the login-screen wallpaper
 ```
 
 ## Step 1: staging the theme
 
-`ze theme set` takes `tokyo-night` or `"Tokyo Night"`. It lowercases the
-name, turns spaces into hyphens, and looks for
-`ze/.local/share/ze/themes/<name>/`.
+Pass either `tokyo-night` or `"Tokyo Night"`. `ze theme set` lowercases the name, replaces spaces with hyphens, and looks up `ze/.local/share/ze/themes/<name>/`.
 
-The theme is copied to `~/.config/ze/current/next-theme/` first, rendered
-there, and only then moved into place as `theme/`. A theme set that dies
-halfway leaves the old theme untouched. A lock file stops two theme sets from
-running at once, so mashing `ALT + SHIFT + T` does no harm.
+`ze` copies and renders everything inside `~/.config/ze/current/next-theme/` first, then swaps it into `theme/` only after rendering succeeds. If something fails halfway through, your current theme stays intact. A lock file stops overlapping runs, so mashing `SUPER + SHIFT + T` breaks nothing.
 
 ## Step 2: colours and templates
 
-A theme's palette is its `colors.toml`. This is tokyo-night's:
+Every theme defines its palette in `colors.toml`. Here is `tokyo-night`:
 
 ```toml
 mode = "dark"
@@ -77,20 +67,16 @@ bright_blue = "#7da6ff"
 bright_magenta = "#bb9af7"
 ```
 
-Not every key has to be there. `lib/colors.sh` fills in the gaps: a missing
-`dark_background` is derived from `background`, `purple` and `magenta` are
-aliases, omarchy's older key names still resolve, and `mode` is guessed from
-the background's brightness when the file does not say. The rules are
-omarchy's, so an omarchy theme resolves to the palette it was designed with.
+You do not have to fill in every key. `lib/colors.sh` derives missing shades (like `dark_background` from `background`), aliases `purple` and `magenta`, supports omarchy's older key names, and guesses `mode` from background brightness when omitted. It follows omarchy's exact rules so upstream themes render as designed.
 
-To see the whole resolved palette:
+Inspect the resolved palette from a terminal at any time:
 
 ```sh
 ze theme color --all
 ze theme color accent
 ```
 
-Templates live in `ze/.local/share/ze/templates/`, one per app:
+Templates sit in `ze/.local/share/ze/templates/`, one per app:
 
 ```
 btop.theme.tpl     ghostty.conf.tpl   gtk.css.tpl       hyprland.lua.tpl
@@ -98,184 +84,102 @@ hyprlock.conf.tpl  rofi.rasi.tpl      sddm.conf.tpl     swaync.css.tpl
 t3code.json.tpl    waybar.css.tpl     zed.json.tpl
 ```
 
-`btop.theme.tpl` becomes `~/.config/ze/current/theme/btop.theme`, and so on.
-Inside a template these placeholders work:
+`ze` strips `.tpl` when writing to `~/.config/ze/current/theme/` (`btop.theme.tpl` becomes `btop.theme`). Templates support these placeholders:
 
 | Placeholder | Result |
 | --- | --- |
 | `{{ accent }}` | `#7aa2f7` |
 | `{{ accent_strip }}` | `7aa2f7` |
 | `{{ accent_rgb }}` | `122,162,247` |
-| `{{ mix background accent 20% }}` | background blended 20% towards accent |
-| `{{ hypr_gradient accent muted }}` | a Hyprland gradient string, `muted` as fallback |
+| `{{ mix background accent 20% }}` | `background` blended 20% towards `accent` |
+| `{{ hypr_gradient accent muted }}` | A Hyprland gradient string, falling back to `muted` |
 
-There is also `{{ gradient_start accent }}` for the first colour of that
-gradient.
+`{{ gradient_start accent }}` gives you just the first colour of that gradient.
 
-A file the theme ships itself wins over the template. If a theme directory
-already contains a `btop.theme`, the template is not rendered for it.
+Hand-written files inside a theme always win. If a theme ships its own `btop.theme`, `ze` skips `btop.theme.tpl` for that theme.
 
 ## Step 3: telling the apps
 
-Each app has a function in `lib/apply.sh`. Every one of them does nothing
-when the app is not installed, so a program you install next month is themed
-on your next theme set.
+Each app has a reload function in `ze/.local/share/ze/lib/apply.sh`. Every function exits quietly when its app is missing, so anything you install next month gets themed automatically on your next `ze theme set`.
 
-### Hyprland, ghostty, rofi, waybar, swaync, btop
+### Hyprland, ghostty, rofi, waybar, swaync, and btop
 
-These include the rendered file from their own config and only need a reload:
+These apps include the rendered file directly from their own configs and only need a reload signal:
 
-| App | Includes | Reload |
+| App | How it reads the theme | Reload trigger |
 | --- | --- | --- |
-| Hyprland | `modules/theme.lua` does `dofile()` on the rendered `hyprland.lua` | `hyprctl reload` |
+| Hyprland | `modules/theme.lua` calls `dofile()` on `hyprland.lua` | `hyprctl reload` |
 | ghostty | `config-file = ?~/.config/ze/current/theme/ghostty.conf` | `SIGUSR2` |
-| rofi | `@import "~/.config/ze/current/theme/rofi.rasi"` | none, rofi reads it on launch |
+| rofi | `@import "~/.config/ze/current/theme/rofi.rasi"` | None, reads on launch |
 | waybar | `@import "../ze/current/theme/waybar.css"` | `SIGUSR2` |
 | swaync | `@import "../ze/current/theme/swaync.css"` | `swaync-client -rs` |
 
-btop is the odd one. It only finds themes by name inside
-`~/.config/btop/themes/`, so `ze` keeps a symlink there called
-`current.theme` that points at the rendered file, and sends `SIGUSR2`.
+`btop` is the quirky sibling. It refuses to load a theme outside `~/.config/btop/themes/`, so `ze` keeps a `current.theme` symlink there pointing at the rendered file and sends `SIGUSR2`.
 
 ### Flameshot
 
-Flameshot rewrites its own `flameshot.ini`, so a symlink to a rendered file
-would not survive the first settings change. Instead `ze` runs
-`flameshot config` with the accent as the main colour and the background as
-the contrast colour. Running instances watch the ini and repaint.
+Flameshot rewrites `flameshot.ini` every time you touch its settings, which would destroy a symlink. Instead, `ze` calls `flameshot config` to set the main colour to `accent` and the contrast colour to `background`. Running instances watch the ini file and repaint themselves.
 
 ### GTK
 
-Two things happen. The mode and the icons are set with gsettings
-(`color-scheme`, `gtk-theme` to Adwaita or Adwaita-dark, `icon-theme` to the
-Yaru variant named in the theme's `icons.theme`) and written to
-`~/.config/gtk-3.0/settings.ini` and `gtk-4.0/settings.ini` too, so nwg-look
-shows the same thing. Then `gtk.css` in both directories imports the rendered
-`gtk.css`, which overrides Adwaita's named colours with the palette.
+`ze` updates GTK in two passes. First, it sets `color-scheme`, `gtk-theme` (`Adwaita` or `Adwaita-dark`), and `icon-theme` (the Yaru variant from `icons.theme`) via `gsettings`, and mirrors them to `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini` so `nwg-look` stays in sync. Second, both `gtk.css` files import the rendered `gtk.css` to override Adwaita's named colours.
 
-The limit, stated plainly. GTK3 apps such as Thunar have Adwaita's colours
-compiled in, so they only follow the light or dark switch and the icon set.
-The colour overrides reach GTK4 and libadwaita apps.
+One GTK3 quirk to know up front. GTK3 apps like Thunar compile Adwaita's colours in, so they follow the light/dark switch and icon set, while full palette overrides apply to GTK4 and libadwaita apps.
 
-A theme that names a Yaru variant the package does not ship (vantablack asks
-for Yaru-gray) falls back to plain Yaru. The name has to be a plain directory
-name; anything else also falls back.
+If a theme requests a Yaru variant that is not installed (for example, `vantablack` asks for `Yaru-gray`), `ze` falls back to plain `Yaru`. Any value that is not a plain directory name also falls back.
 
-Apps that run as root through pkexec, GParted for one, read `/root`'s GTK
-settings rather than yours, so they used to come up in stock light Adwaita.
-A second root-owned helper, `/usr/local/bin/ze-root-gtk`, writes the mode and
-the icon set to `/root/.config/gtk-3.0/settings.ini` and
-`gtk-4.0/settings.ini`. Its sudoers rule allows exactly
-`light|dark <icon-theme>`. Only those two carry over, not the palette from
-`gtk.css`. Root never reads a file you can write.
+Apps launched as root through `pkexec` (like GParted) read `/root`'s GTK config instead of yours, which used to make them open in blinding light Adwaita. A small root-owned helper at `/usr/local/bin/ze-root-gtk` writes only the light/dark mode and icon set into `/root/.config/gtk-3.0/settings.ini` and `gtk-4.0/settings.ini`. Its sudoers rule accepts only `light|dark <icon-theme>`. Root never loads your `gtk.css`.
 
 ### Browsers
 
-Brave, Chromium and Chrome read their frame colour from a machine policy:
-`/etc/brave/policies/managed/color.json`, `/etc/chromium/...`,
-`/etc/opt/chrome/...`. Writing there needs root, so `install.sh` puts a small
-root-owned helper at `/usr/local/bin/ze-browser-policy` and a sudoers rule
-that allows exactly one call: that helper with a six-digit hex colour as its
-only argument. `ze theme set` runs it through `sudo -n`, so there is no
-password prompt, then asks running browsers to reload their policies.
+Brave, Chromium, and Chrome read their window frame colour from managed policy files (`/etc/brave/policies/managed/color.json`, `/etc/chromium/...`, `/etc/opt/chrome/...`). Because `/etc` needs root, `install.sh` puts a tiny root-owned helper at `/usr/local/bin/ze-browser-policy` with a sudoers rule that allows exactly one six-digit hex colour argument. `ze theme set` invokes it with `sudo -n` (no password prompt) and tells running browsers to reload policies.
 
-The colour is the theme's `chromium.theme` if it has one, else the
-background. Zen and Firefox have no such policy and only follow the GTK
-light or dark switch.
+`ze` uses the theme's `chromium.theme` if present, otherwise `background`. Zen and Firefox do not support this policy and follow the GTK light/dark switch instead.
 
 ### Neovim
 
-Omarchy themes carry a `neovim.lua` written as a LazyVim plugin spec. `ze`
-reads the plugin repo, the colorscheme name and the light or dark background
-out of it and writes a tiny `nvim.lua` next to the theme:
+Omarchy themes ship a `neovim.lua` in LazyVim's plugin-spec format. `ze` parses out the plugin repo, colorscheme name, and background mode, then writes a tiny `nvim.lua` next to the theme:
 
 ```lua
 return { repo = "folke/tokyonight.nvim", colorscheme = "tokyonight", background = "dark" }
 ```
 
-`nvim/.config/nvim/init.lua` reads that file, installs the plugin with
-`vim.pack.add`, and applies the colorscheme. The first time a theme needs a
-plugin that is not installed yet, Neovim asks before cloning it, because the
-repo name comes from the theme. Open instances get a `SIGUSR1` and re-read
-the file. A theme without a `neovim.lua` gets Neovim's built-in `default`
-colorscheme in the matching background.
+`nvim/.config/nvim/init.lua` reads that file, installs missing plugins with `vim.pack.add`, and applies the colorscheme. Because the repo name comes from the theme, Neovim asks before cloning any new plugin. Running Neovim instances receive `SIGUSR1` and reload on the spot. Themes without a `neovim.lua` fall back to Neovim's built-in `default` scheme in the matching light/dark mode.
 
 ### Zed and T3 Code
 
-Both take a whole theme file. Zed's is rendered to
-`~/.config/zed/themes/ze.json` and `zed/.config/zed/settings.json` selects
-`"Ze"`, so Zed recolours on the spot. T3 Code's goes to
-`~/.t3/userdata/themes/ze.json`. Pick "ze" once in its appearance settings
-and it follows from then on.
+Both editors read a standalone theme JSON file. `ze` writes Zed's theme to `~/.config/zed/themes/ze.json`, and `zed/.config/zed/settings.json` selects `"Ze"` so Zed repaints right away. T3 Code's theme lands in `~/.t3/userdata/themes/ze.json`. Pick `"ze"` once in T3 Code's appearance settings and it tracks every theme change after that.
 
 ### hyprlock and hypridle
 
-`hyprlock/.config/hypr/hyprlock.conf` sources the rendered `hyprlock.conf`:
-the desktop wallpaper blurred, the time and date, and a password field in
-the theme's colours. hypridle locks after 5 minutes, turns the screen off at
-10, suspends at 30, and locks before sleep. `SUPER + L` locks now.
+`hyprlock/.config/hypr/hyprlock.conf` sources the rendered `hyprlock.conf`, giving you a blurred desktop wallpaper, clock, date, and themed password input. `hypridle` locks after 5 minutes, turns the screen off at 10, suspends at 30, and always locks before sleep. Press `ALT + L` to lock right now.
 
 ### SDDM
 
-The greeter is a small Qt6 theme at `/usr/share/sddm/themes/ze`.
-`install.sh` copies it there once and makes its `current/` directory owned
-by you. On a theme set, `ze` renders `sddm.conf.tpl` into
-`current/theme.conf` and copies the login wallpaper to
-`current/background.<ext>`. If a file with the same name and an `.mp4`
-extension sits next to the wallpaper, it is copied too and the greeter plays
-it as a video. None of this needs sudo.
+The login greeter is a small Qt6 theme installed to `/usr/share/sddm/themes/ze`. `install.sh` copies it as root once and hands ownership of its `current/` folder to your user. On every `ze theme set`, `ze` writes `current/theme.conf` and copies the login wallpaper to `current/background.<ext>` without needing sudo. If a matching `.mp4` sits beside the wallpaper, `ze` copies it too and the greeter plays it as a background video.
 
-Because that directory is yours, the greeter loads only those two paths. Any
-other file or a URL in `theme.conf` is ignored.
+Because your user owns `current/`, the greeter strictly loads only `current/background.<ext>` and `current/video.mp4`. Any other path or URL in `theme.conf` is ignored.
 
-Webp wallpapers need `qt6-imageformats`, which is in the package list.
+WebP wallpapers need `qt6-imageformats`, which `packages/pacman.txt` already installs.
 
 ## Step 4: wallpapers
 
-Two wallpapers are tracked, both as symlinks in `~/.config/ze/current/`:
+`ze` tracks two wallpaper symlinks inside `~/.config/ze/current/`:
 
-- `background`, the desktop one, drawn by
-  [awww](https://codeberg.org/LGFae/awww) with a one-second fade.
-- `login-background`, the login-screen one, copied into the SDDM theme.
+- `background` is your desktop wallpaper, rendered by [awww](https://codeberg.org/LGFae/awww) with a one-second fade.
+- `login-background` is your login wallpaper, copied into SDDM's `current/` folder.
 
-A theme set points the desktop at the theme's first wallpaper (sorted by
-name, which is why they are numbered `0-`, `1-`, `2-`) and the login screen
-at the theme's `login.*` if it has one, else the same wallpaper. From there,
-`ze bg next`, `ze bg set` and `ze bg pick` take `--login` or `--both` to move
-one or both.
+`ze theme set` points the desktop at the theme's first wallpaper (sorted alphabetically, hence `0-`, `1-`, `2-`) and points SDDM at `login.*` if the theme has one, otherwise the same wallpaper. After that, `ze bg next`, `ze bg set`, and `ze bg pick` accept `--login` or `--both` when you want to change SDDM too.
 
-A theme's wallpapers are its `backgrounds/` directory plus anything you put
-in `ze/.local/share/ze/backgrounds/<theme>/`. The second place is for
-wallpapers you want to keep out of the theme directory, so `ze theme sync`
-never touches them.
+Each theme collects wallpapers from its own `backgrounds/` directory plus `ze/.local/share/ze/backgrounds/<theme>/`. Putting personal images in the second folder keeps `ze theme sync` away from them.
 
-At login, Hyprland's autostart runs `ze bg restore`, which starts awww and
-draws whatever `background` points at.
+At login, Hyprland's autostart runs `ze bg restore` to launch `awww` and draw whatever `background` points to.
 
 ## Trust boundaries
 
-What runs with more than your own rights, and what it accepts from you.
+Everything that runs with more privileges than your user, and the exact inputs it accepts:
 
-- **Two sudo rules, two helpers.** `ze-browser-policy` and `ze-root-gtk` are
-  root-owned files in `/usr/local/bin`. Rules in `/etc/sudoers.d/` let the
-  wheel group run them without a password, with the arguments spelled out:
-  six hex digits for the browser colour, `light|dark` plus one icon-theme
-  name for GTK. Both helpers reset `PATH` and `TMPDIR`, validate their
-  arguments again, and write only the files named in their header comments.
-  Nothing else in `ze` uses sudo. `install.sh` runs `visudo -cf` on each
-  rule before installing it, so a typo cannot lock sudo.
-- **The login greeter reads files you own.**
-  `/usr/share/sddm/themes/ze/current/` belongs to your user so the login
-  wallpaper can change without sudo. The greeter runs as the `sddm` user
-  before anyone logs in, and it loads only `current/background.<ext>` and
-  `current/video.mp4`. What is left is that it decodes an image and a video
-  you chose, with Qt's image plugins and ffmpeg. `ze bg set` checks that the
-  file really is an image before copying it.
-- **Theme files can be code.** Hyprland runs a theme's `hyprland.lua`,
-  hyprlock and ghostty run commands named in their conf, and Neovim clones
-  the repo named in `neovim.lua`. The themes in this repo were read before
-  they were committed. `ze theme sync` lists those files and shows the diff
-  before you commit, and Neovim asks before installing a colorscheme plugin.
-  Read a theme someone sends you.
-- **AUR packages are built from source you have not seen.** The installer
-  shows each PKGBUILD, as makepkg does. The pacman packages are signed.
+- **Two sudoers rules, two tiny helpers.** `/usr/local/bin/ze-browser-policy` and `/usr/local/bin/ze-root-gtk` are root-owned scripts. Rules in `/etc/sudoers.d/` let the `wheel` group run them without a password using strict arguments, either six hex digits for browser colour or `light|dark` plus one icon-theme name for GTK. Both scripts pin `PATH` and `TMPDIR`, re-validate arguments, and write only their fixed target files. `install.sh` checks every rule with `visudo -cf` before installing it so a typo cannot lock out sudo.
+- **The SDDM greeter reads files you own.** `/usr/share/sddm/themes/ze/current/` belongs to your user so login wallpapers update without sudo. The greeter runs as the `sddm` user before login and loads only `current/background.<ext>` and `current/video.mp4`, decoded by Qt's image plugins and ffmpeg. `ze bg set` verifies the file is a real image before copying it.
+- **Theme files can run code.** Hyprland executes `hyprland.lua`, hyprlock and ghostty run commands in their conf files, and Neovim clones the repo in `neovim.lua`. Every theme in this repo was reviewed before commit. `ze theme sync` flags code files and shows the diff before you commit, and Neovim prompts before installing a new colorscheme plugin. Read any third-party theme before adding it.
+- **AUR packages build from unverified source.** `yay` shows every PKGBUILD before building, while official pacman packages are signed by Arch.
