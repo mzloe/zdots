@@ -7,7 +7,7 @@ hl.config({
 		kb_layout = "us,ara",
 		kb_variant = "",
 		kb_model = "",
-		kb_options = "grp:ctrls_toggle,ctrl:swapcaps",
+		kb_options = "ctrl:swapcaps",
 		kb_rules = "",
 
 		repeat_rate = 40,

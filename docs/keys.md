@@ -7,6 +7,10 @@ login screen and the TTYs see the same swap, and Arabic keeps its AltGr on the
 key labelled *Win*. The rule is `/etc/keyd/default.conf`, installed from
 `ze/.local/share/ze/system/keyd-default.conf`.
 
+Press both `SUPER` keys together (both physical *Alt* keys) to switch between
+the US and Arabic layouts. That is a Hyprland bind on `Super_L + Super_R`,
+so nothing in xkb is involved.
+
 Everything below is in `hypr/.config/hypr/modules/keybinds.lua`, and the `ze`
 commands are in `ze/.local/bin/ze`.
 

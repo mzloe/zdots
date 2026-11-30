@@ -69,6 +69,11 @@ hl.bind(MAIN_MOD .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:ma
 hl.bind(MAIN_MOD .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(MAIN_MOD .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
+-- Switch keyboard layout with both SUPER keys together (keyd puts SUPER on the
+-- physical Alt keys). Both orders are bound because keysym binds are ordered.
+hl.bind("Super_L + Super_R", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
+hl.bind("Super_R + Super_L", hl.dsp.exec_cmd("hyprctl switchxkblayout all next"))
+
 -- Laptop multimedia keys for volume and LCD brightness -------------------------
 hl.bind(
 	"XF86AudioRaiseVolume",
