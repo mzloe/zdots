@@ -33,14 +33,14 @@ bindkey -M viins '^W' backward-kill-word
 
 function zle-keymap-select {
   case "$KEYMAP" in
-    vicmd)      print -ne '\e[1 q' ;; # block cursor in Normal mode
-    viins|main) print -ne '\e[5 q' ;; # beam cursor in Insert mode
+    vicmd)      printf '\e[1 q' ;; # block cursor in Normal mode
+    viins|main) printf '\e[5 q' ;; # beam cursor in Insert mode
   esac
 }
 zle -N zle-keymap-select
 
 function zle-line-init {
-  print -ne '\e[5 q'
+  printf '\e[5 q'
 }
 zle -N zle-line-init
 
