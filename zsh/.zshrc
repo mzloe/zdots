@@ -2,7 +2,7 @@
 # Load order matters: compinit -> fzf-tab -> zsh-autosuggestions -> zsh-syntax-highlighting
 
 # --- Environment ---
-export KEYTIMEOUT=1
+export KEYTIMEOUT=20 # 200ms (in 10ms units) so `jk` chord works comfortably while Esc stays snappy
 export BAT_THEME="ansi"
 
 [[ -f "$HOME/.local/bin/env" ]] && source "$HOME/.local/bin/env"

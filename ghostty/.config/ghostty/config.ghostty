@@ -21,7 +21,6 @@ cursor-style-blink = false
 mouse-hide-while-typing = true
 shell-integration = zsh
 shell-integration-features = cursor,sudo,title
-scrollback-limit = 10000000
 confirm-close-surface = false
 app-notifications = no-config-reload
 
