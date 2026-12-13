@@ -1,0 +1,88 @@
+[Default Applications]
+# Text & code -> Neovim inside Ghostty
+text/plain=nvim-ghostty.desktop
+text/markdown=nvim-ghostty.desktop
+text/x-shellscript=nvim-ghostty.desktop
+application/x-shellscript=nvim-ghostty.desktop
+application/json=nvim-ghostty.desktop
+text/x-lua=nvim-ghostty.desktop
+text/x-python=nvim-ghostty.desktop
+text/x-csrc=nvim-ghostty.desktop
+text/x-chdr=nvim-ghostty.desktop
+text/x-c++src=nvim-ghostty.desktop
+text/x-c++hdr=nvim-ghostty.desktop
+text/x-makefile=nvim-ghostty.desktop
+text/x-readme=nvim-ghostty.desktop
+text/x-log=nvim-ghostty.desktop
+text/csv=nvim-ghostty.desktop
+text/xml=nvim-ghostty.desktop
+application/xml=nvim-ghostty.desktop
+application/toml=nvim-ghostty.desktop
+text/yaml=nvim-ghostty.desktop
+application/x-yaml=nvim-ghostty.desktop
+
+# File manager
+inode/directory=thunar.desktop
+
+# Images -> imv-dir (arrow keys browse sibling images in the same folder)
+image/png=imv-dir.desktop
+image/jpeg=imv-dir.desktop
+image/webp=imv-dir.desktop
+image/gif=imv-dir.desktop
+image/bmp=imv-dir.desktop
+image/svg+xml=imv-dir.desktop
+image/avif=imv-dir.desktop
+image/heif=imv-dir.desktop
+image/tiff=imv-dir.desktop
+
+# Documents -> Papers (GTK4 PDF viewer) & OnlyOffice
+application/pdf=org.gnome.Papers.desktop
+application/msword=onlyoffice-desktopeditors.desktop
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=onlyoffice-desktopeditors.desktop
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=onlyoffice-desktopeditors.desktop
+application/vnd.openxmlformats-officedocument.presentationml.presentation=onlyoffice-desktopeditors.desktop
+application/vnd.oasis.opendocument.text=onlyoffice-desktopeditors.desktop
+application/vnd.oasis.opendocument.spreadsheet=onlyoffice-desktopeditors.desktop
+application/vnd.oasis.opendocument.presentation=onlyoffice-desktopeditors.desktop
+
+# Media -> VLC
+video/mp4=vlc.desktop
+video/x-matroska=vlc.desktop
+video/webm=vlc.desktop
+video/x-msvideo=vlc.desktop
+video/quicktime=vlc.desktop
+audio/mpeg=vlc.desktop
+audio/flac=vlc.desktop
+audio/ogg=vlc.desktop
+audio/wav=vlc.desktop
+audio/x-wav=vlc.desktop
+audio/mp4=vlc.desktop
+
+# Web -> Zen Browser (about/unknown kept on Brave Origin)
+text/html=zen.desktop
+application/xhtml+xml=zen.desktop
+x-scheme-handler/http=zen.desktop
+x-scheme-handler/https=zen.desktop
+application/x-extension-htm=zen.desktop
+application/x-extension-html=zen.desktop
+application/x-extension-shtml=zen.desktop
+application/x-extension-xhtml=zen.desktop
+application/x-extension-xht=zen.desktop
+x-scheme-handler/chrome=zen.desktop
+x-scheme-handler/about=brave-origin.desktop
+x-scheme-handler/unknown=brave-origin.desktop
+
+# App URI handlers
+x-scheme-handler/t3code=com.t3tools.T3Code.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+x-scheme-handler/antigravity=antigravity.desktop
+x-scheme-handler/stirlingpdf=Stirling-PDF-handler.desktop
+
+[Added Associations]
+text/plain=nvim-ghostty.desktop;dev.zed.Zed.desktop;
+text/markdown=nvim-ghostty.desktop;dev.zed.Zed.desktop;
+application/json=nvim-ghostty.desktop;dev.zed.Zed.desktop;
+image/png=imv-dir.desktop;imv.desktop;
+image/jpeg=imv-dir.desktop;imv.desktop;
+image/webp=imv-dir.desktop;imv.desktop;
+application/pdf=org.gnome.Papers.desktop;org.gnome.Evince.desktop;zen.desktop;

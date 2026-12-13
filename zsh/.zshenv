@@ -1,3 +1,3 @@
-# Default editor (Zed CLI on Arch is "zeditor"; --wait blocks until the buffer closes)
-export EDITOR="zeditor --wait"
-export VISUAL="$EDITOR"
+# Default editor
+export EDITOR="nvim"
+export VISUAL="nvim"
