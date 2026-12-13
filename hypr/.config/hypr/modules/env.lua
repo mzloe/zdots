@@ -4,6 +4,10 @@
 
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
+-- Default editor
+hl.env("EDITOR", "nvim")
+hl.env("VISUAL", "nvim")
+
 -- Mouse cursor
 -- hl.env("XCURSOR_THEME", "MyCursorTheme")
 hl.env("XCURSOR_SIZE", "24")
