@@ -43,7 +43,7 @@ keybind = ctrl+shift+tab=previous_tab
 keybind = ctrl+shift+up=jump_to_prompt:-1
 keybind = ctrl+shift+down=jump_to_prompt:1
 keybind = ctrl+shift+f=start_search
-keybind = ctrl+shift+g=write_scrollback_file:open
+keybind = ctrl+shift+g=write_screen_file:open
 
 # Modal Vim scroll mode (Ctrl+Shift+Space to enter, Esc or q to exit)
 keybind = ctrl+shift+space=activate_key_table:scroll
