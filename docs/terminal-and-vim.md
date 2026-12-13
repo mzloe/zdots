@@ -25,7 +25,7 @@ Ghostty uses `JetBrainsMono Nerd Font` (12pt, ligatures on) with frosted-glass o
 | `Ctrl + Shift + Up / Down` | Jump to the previous / next command prompt |
 | `Ctrl + Shift + F` | Search scrollback (`Enter` / `Shift + Enter` to step through matches) |
 | `Ctrl + Shift + Space` | Enter modal Vim scroll mode (`j`/`k` line, `Ctrl+d`/`Ctrl+u` half-page, `g`/`G` top/bottom, `q` or `Esc` to exit) |
-| `Ctrl + Shift + G` | Dump the entire scrollback into Neovim inside Ghostty (`write_scrollback_file:open` via `nvim-ghostty.desktop`) to search (`/`) and yank (`v` → `y`) without a mouse |
+| `Ctrl + Shift + G` | Dump the entire scrollback + visible screen into Neovim inside Ghostty (`write_screen_file:open` via `nvim-ghostty.desktop`) to search (`/`) and yank (`v` → `y`) without a mouse |
 
 ## Zsh, Starship, and `fzf`
 
