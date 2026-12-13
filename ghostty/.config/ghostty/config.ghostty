@@ -23,6 +23,7 @@ shell-integration = zsh
 shell-integration-features = cursor,sudo,title
 scrollback-limit = 10000000
 confirm-close-surface = false
+app-notifications = no-config-reload
 
 # Mouse-free splits (Ctrl+Shift+W closes the current split, or the tab if last)
 keybind = ctrl+shift+o=new_split:right
