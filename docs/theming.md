@@ -79,9 +79,9 @@ ze theme color accent
 Templates sit in `ze/.local/share/ze/templates/`, one per app:
 
 ```
-btop.theme.tpl     ghostty.conf.tpl   gtk.css.tpl       hyprland.lua.tpl
-hyprlock.conf.tpl  rofi.rasi.tpl      sddm.conf.tpl     swaync.css.tpl
-t3code.json.tpl    waybar.css.tpl     zed.json.tpl
+btop.theme.tpl     fzf.zsh.tpl        ghostty.conf.tpl  gtk.css.tpl
+hyprland.lua.tpl   hyprlock.conf.tpl  rofi.rasi.tpl     sddm.conf.tpl
+swaync.css.tpl     t3code.json.tpl    waybar.css.tpl    zed.json.tpl
 ```
 
 `ze` strips `.tpl` when writing to `~/.config/ze/current/theme/` (`btop.theme.tpl` becomes `btop.theme`). Templates support these placeholders:
@@ -136,6 +136,10 @@ Brave, Chromium, and Chrome read their window frame colour from managed policy f
 
 `ze` uses the theme's `chromium.theme` if present, otherwise `background`. Zen and Firefox do not support this policy and follow the GTK light/dark switch instead.
 
+### Zsh, Starship, `fzf`, and `bat`
+
+`ze` renders `fzf.zsh.tpl` into `~/.config/ze/current/theme/fzf.zsh`. `zsh/.zshrc` re-reads that file via a `precmd` hook before each prompt, so even already-open terminals pick up the new `fzf` and `fzf-tab` colours right after `ze theme set`. Starship (`zsh/.config/starship.toml`), `zsh-autosuggestions`, and `bat` (`BAT_THEME=ansi`) use Ghostty's ANSI 0–15 palette, so they repaint automatically whenever Ghostty reloads.
+
 ### Neovim
 
 Omarchy themes ship a `neovim.lua` in LazyVim's plugin-spec format. `ze` parses out the plugin repo, colorscheme name, and background mode, then writes a tiny `nvim.lua` next to the theme:
@@ -144,7 +148,7 @@ Omarchy themes ship a `neovim.lua` in LazyVim's plugin-spec format. `ze` parses 
 return { repo = "folke/tokyonight.nvim", colorscheme = "tokyonight", background = "dark" }
 ```
 
-`nvim/.config/nvim/init.lua` reads that file, installs missing plugins with `vim.pack.add`, and applies the colorscheme. Because the repo name comes from the theme, Neovim asks before cloning any new plugin. Running Neovim instances receive `SIGUSR1` and reload on the spot. Themes without a `neovim.lua` fall back to Neovim's built-in `default` scheme in the matching light/dark mode.
+`nvim/.config/nvim/lua/theme.lua` reads that file, installs missing theme plugins with `vim.pack.add`, and applies the colorscheme. Because the repo name comes from the theme, Neovim asks before cloning any new theme plugin. Running Neovim instances receive `SIGUSR1` and reload on the spot. Themes without a `neovim.lua` fall back to Neovim's built-in `default` scheme in the matching light/dark mode.
 
 ### Zed and T3 Code
 

@@ -15,7 +15,7 @@ THEME=""
 INSTALL_PACKAGES=true
 MODE=full
 
-PACKAGES=(ze hypr hyprlock hypridle waybar rofi swaync ghostty btop fastfetch gtk nvim zed)
+PACKAGES=(ze hypr hyprlock hypridle waybar rofi swaync ghostty zsh btop fastfetch gtk nvim zed)
 
 for arg in "$@"; do
   case "$arg" in

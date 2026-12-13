@@ -4,3 +4,4 @@ zen-browser-bin
 t3code-nightly-bin
 nmrs
 yaru-icon-theme
+fzf-tab

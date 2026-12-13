@@ -8,17 +8,17 @@ Before you press anything, check what each physical keycap actually sends. Two s
 | --- | --- | --- |
 | Left or Right *Alt* | `SUPER` (main modifier) | `/etc/keyd/default.conf` |
 | Left or Right *Win* | `ALT` (second modifier, and Arabic AltGr) | `/etc/keyd/default.conf` |
-| *Caps Lock* | `Ctrl` | Hyprland xkb (`ctrl:swapcaps`) |
-| Left *Ctrl* | `Caps Lock` | Hyprland xkb (`ctrl:swapcaps`) |
-| Right *Ctrl* | `Control_R` (stays a real Ctrl) | `/etc/keyd/default.conf` |
+| *Caps Lock* | `Ctrl` (hold) / `Esc` (tap) | `/etc/keyd/default.conf` |
+| Left *Ctrl* | `Caps Lock` | `/etc/keyd/default.conf` |
+| Right *Ctrl* | `Control_R` (stays a real Ctrl, never emits `Esc`) | `/etc/keyd/default.conf` |
 
-Why split this across [keyd](https://github.com/rvaiya/keyd) and xkb instead of doing everything in Hyprland?
+Why put the key remaps in [keyd](https://github.com/rvaiya/keyd) and keep language switching in Hyprland?
 
-1. **Alt and Win live in `keyd`.** `keyd` rewrites keys below the compositor, so Hyprland, SDDM, and TTYs all agree on where `SUPER` is. Doing that swap in xkb breaks in Arabic because the second layout's AltGr rule overrides the option.
-2. **Caps Lock and left Ctrl swap in xkb.** Hyprland sets `kb_options = "ctrl:swapcaps"`. Because `keyd` collapses right-side modifiers onto the left side by default, `ze/.local/share/ze/system/keyd-default.conf` binds `rightcontrol = rightcontrol` so your physical right Ctrl stays `Control_R` instead of becoming a second Caps Lock. See [Why rightcontrol is bound to itself](#why-rightcontrol-is-bound-to-itself) below.
+1. **Alt/Win and Caps Lock/Ctrl live in `keyd`.** `keyd` rewrites keys below the compositor, so Hyprland, SDDM, and TTYs all agree on `SUPER` and `Caps Lock`. Holding physical *Caps Lock* sends `Ctrl`, tapping it alone sends `Esc`, and physical *Left Ctrl* becomes `Caps Lock`. Doing Alt/Win in xkb breaks in Arabic because the second layout's AltGr rule overrides the option.
+2. **Right Ctrl stays untouched.** Because `keyd` collapses right-side modifiers onto the left side by default, `ze/.local/share/ze/system/keyd-default.conf` binds `rightcontrol = rightcontrol` so your physical right Ctrl stays a plain `Control_R` (and never emits `Esc` on tap). See [Why rightcontrol is bound to itself](#why-rightcontrol-is-bound-to-itself) below.
 3. **Language switching lives in Hyprland.** Press both `SUPER` keys together (both physical *Alt* keys) to toggle between US and Arabic. Hyprland catches both `Super_L + Super_R` and `Super_R + Super_L` and runs `hyprctl switchxkblayout all next`, so xkb never interferes.
 
-All keybinds live in `hypr/.config/hypr/modules/keybinds.lua`, and all `ze` commands live in `ze/.local/bin/ze`.
+All compositor keybinds live in `hypr/.config/hypr/modules/keybinds.lua`, and all `ze` commands live in `ze/.local/bin/ze`. For Ghostty, Zsh vi-mode, `fzf`, and Neovim shortcuts, read [terminal-and-vim.md](terminal-and-vim.md).
 
 ### Why rightcontrol is bound to itself
 

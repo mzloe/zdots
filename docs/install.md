@@ -29,8 +29,8 @@ You need a fresh Arch install, a network connection, and a user with sudo access
 
 ## What the installer does, in order
 
-1. Installs the 96 pacman packages listed in `packages/pacman.txt` unattended, because official Arch packages are signed.
-2. Clones and builds `yay`, then installs the 6 AUR packages in `packages/aur.txt`. `yay` pauses on every PKGBUILD because AUR packages are unsigned and you are the reviewer.
+1. Installs the 105 pacman packages listed in `packages/pacman.txt` unattended, because official Arch packages are signed.
+2. Clones and builds `yay`, then installs the 7 AUR packages in `packages/aur.txt`. `yay` pauses on every PKGBUILD because AUR packages are unsigned and you are the reviewer.
 3. Enables `sddm`, `NetworkManager`, and `bluetooth`.
 4. Symlinks every config directory into `$HOME` with GNU stow. If a real file is already in the way, the installer renames it to `<name>.bak.<timestamp>` and deletes nothing.
 5. Installs the SDDM greeter, installs and enables the `keyd` keyboard remap, installs the two sudo helpers, and runs `ze theme set`.
@@ -55,7 +55,7 @@ Pick the flag that matches what you changed:
 
 ## The package lists
 
-`packages/pacman.txt` groups packages by job with a comment above each group. `packages/aur.txt` has six lines, one package per line.
+`packages/pacman.txt` groups packages by job with a comment above each group. `packages/aur.txt` has seven lines, one package per line.
 
 Two things to check before your first run:
 

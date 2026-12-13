@@ -31,7 +31,7 @@ For every step the installer runs, every flag, and partial re-runs, read [docs/i
 | `ALT + V` | Opens clipboard history for text and images. |
 | `Print` | Captures the active monitor and opens Flameshot's editor. |
 
-In a terminal, run `ze theme pick`, `ze bg pick`, `ze bg next`, or `ze theme set <name>`. Note that `keyd` swaps your physical Alt and Win keys below the compositor, so the keycap labelled *Alt* sends `SUPER`. For the full map of keys, `ze` commands, and picker controls, read [docs/keys.md](docs/keys.md).
+In a terminal, run `ze theme pick`, `ze bg pick`, `ze bg next`, or `ze theme set <name>`. Note that `keyd` swaps your physical Alt and Win keys below the compositor (so the keycap labelled *Alt* sends `SUPER`) and maps physical *Caps Lock* to `Ctrl` on hold / `Esc` on tap. For the full map of keys, `ze` commands, and picker controls, read [docs/keys.md](docs/keys.md). For Ghostty, Zsh vi-mode, `fzf`, and Neovim shortcuts, read [docs/terminal-and-vim.md](docs/terminal-and-vim.md).
 
 ## How it works
 
