@@ -68,6 +68,15 @@ gnome-themes-extra
 # Terminal, editors, shell
 ghostty
 zsh
+zsh-autosuggestions
+zsh-syntax-highlighting
+zsh-completions
+starship
+fzf
+fd
+bat
+eza
+zoxide
 neovim
 zed
 btop
